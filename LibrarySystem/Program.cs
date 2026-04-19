@@ -1,11 +1,9 @@
 ﻿using LibrarySystem.Models;
-using System.Windows.Markup;
 using static LibrarySystem.Models.LibraryRepository;
 string connectionString = "Server=.\\SQLEXPRESS;Database=LibraryManagementSystem;Trusted_Connection=True;Encrypt=False;";
 LibraryRepository LibraryRepo = new LibraryRepository(connectionString);
-bool MenuRunning = true;
 
-while (MenuRunning)
+while (true)
 {
     Console.WriteLine("===========================");
     Console.WriteLine("Library System");
@@ -13,8 +11,8 @@ while (MenuRunning)
     Console.WriteLine("2.Login Account");//DONE (REPOSITORY)
     Console.WriteLine("3.Exit");//DONE
     Console.Write("Choice: ");
-    string MenuChoic = Console.ReadLine();
-    if(!int.TryParse(MenuChoic, out int MenuChoice) || MenuChoice<1 || MenuChoice>3)
+    string menuChoice = Console.ReadLine();
+    if(!int.TryParse(menuChoice, out int MenuChoice) || MenuChoice<1 || MenuChoice>3)
     {
         Console.WriteLine("Invalid Choice");
     }
@@ -50,20 +48,19 @@ while (MenuRunning)
                 }
                 //CREATE PASSWORD
 
-                bool Password = true;
-                while (Password)
+                while (true)
                 {
                     Console.Write("Password: ");
                     LibAcc.Password = Console.ReadLine();
-                    string Validation = LibraryRepo.ValidatePassword(LibAcc.Password);
-                    if (Validation== "Valid")
+                    string validation = LibraryRepo.ValidatePassword(LibAcc.Password);
+                    if (validation== "Valid")
                     {
                         break;
                     }
                     else
                     {
                         Console.WriteLine("===========================");
-                        Console.WriteLine(Validation);
+                        Console.WriteLine(validation);
                         Console.WriteLine("===========================\n");
                     }
                 }
@@ -72,7 +69,7 @@ while (MenuRunning)
                 break;
             case 2:
                 string Role = "";
-                string username;
+                string loginUsername;
                 
                 //LOGIN ACCOUNT(DONE)
                 Console.WriteLine("===========================");
@@ -81,9 +78,9 @@ while (MenuRunning)
                 while (true)
                 {
                     Console.Write("Username: ");
-                    username = Console.ReadLine();
+                    loginUsername = Console.ReadLine();
 
-                    if (string.IsNullOrWhiteSpace(username))
+                    if (string.IsNullOrWhiteSpace(loginUsername))
                     {
                         Console.WriteLine("Invalid Username");
                         continue;
@@ -92,13 +89,13 @@ while (MenuRunning)
                 }
 
                 // PASSWORD
-                string password;
+                string loginPassword;
                 while (true)
                 {
                     Console.Write("Password: ");
-                    password = Console.ReadLine();
+                    loginPassword = Console.ReadLine();
 
-                    if (string.IsNullOrWhiteSpace(password))
+                    if (string.IsNullOrWhiteSpace(loginPassword))
                     {
                         Console.WriteLine("Invalid Password");
                         continue;
@@ -106,7 +103,7 @@ while (MenuRunning)
                     break;
                 }
 
-                LoginResult result = LibraryRepo.CheckCredentials(username, password, out Role);
+                LoginResult result = LibraryRepo.CheckCredentials(loginUsername, loginPassword, out Role);
 
                 switch (result)
                 {
@@ -122,11 +119,10 @@ while (MenuRunning)
                         Console.WriteLine("Wrong password.");
                         break;
                 }
-                string LogUsername = username;
+                string logUsername = loginUsername;//TO BE CHECK AGAIN
                 if (Role == "User")
                 {
-                    bool UserMenu = true;
-                    while (UserMenu)
+                    while (true)
                     {
                         Console.WriteLine("===========================");
                         Console.WriteLine("Welcome To The Library System");
@@ -135,9 +131,9 @@ while (MenuRunning)
                         Console.WriteLine("===========================");
                         Console.WriteLine("1.View Available Books\n2.Search Book\n3.Borrow Book\n4.Return Book\n5.View My Borrowed Books & Due Dates\n6.Logout");
                         Console.Write("Choice: ");
-                        string UserMenuChoic = Console.ReadLine();
+                        string userMenuChoice = Console.ReadLine();
                         Console.WriteLine("===========================");
-                        if (!int.TryParse(UserMenuChoic, out int UserMenuChoice)||UserMenuChoice<1||UserMenuChoice>7)
+                        if (!int.TryParse(userMenuChoice, out int UserMenuChoice)||UserMenuChoice<1||UserMenuChoice>7)
                         {
                             Console.WriteLine("\n===========================");
                             Console.WriteLine("Invalid Choice");
@@ -210,15 +206,15 @@ while (MenuRunning)
                                     while (true)
                                     {
                                         Console.Write("Book Name: ");
-                                        string bookname = Console.ReadLine();
+                                        string bookName = Console.ReadLine();
 
-                                        if (string.IsNullOrWhiteSpace(bookname))
+                                        if (string.IsNullOrWhiteSpace(bookName))
                                         {
                                             Console.WriteLine("Invalid Book Name");
                                             continue;
                                         }
 
-                                        List<Book> searchBook = LibraryRepo.SearchBook(bookname);
+                                        List<Book> searchBook = LibraryRepo.SearchBook(bookName);
 
                                         if (searchBook.Count == 0)
                                         {
@@ -271,16 +267,16 @@ while (MenuRunning)
                                     break;
                                 //3. BORROW BOOKS(DONE)
                                 case 3:
-                                    List<Book> Borrow = LibraryRepo.GetAllBook();
+                                    List<Book> bookBorrow = LibraryRepo.GetAllBook();
 
-                                    if (Borrow.Count == 0)
+                                    if (bookBorrow.Count == 0)
                                     {
                                         Console.WriteLine("No Books Available");
                                     }
                                     else
                                     {
                                         int pageSize = 10;
-                                        int totalBooks = Borrow.Count;
+                                        int totalBooks = bookBorrow.Count;
                                         int totalPages = (int)Math.Ceiling((double)totalBooks / pageSize);
                                         int currentPage = 1;
 
@@ -302,7 +298,7 @@ while (MenuRunning)
 
                                             for (int i = startIndex; i < endIndex; i++)
                                             {
-                                                Book book = Borrow[i];
+                                                Book book = bookBorrow[i];
                                                 Console.WriteLine("| {0,-8} | {1,-25} | {2,-20} | {3,-6} |",
                                                     book.BookID,
                                                     book.BookName,
@@ -314,9 +310,9 @@ while (MenuRunning)
 
                                             Console.WriteLine("Input The Book ID You Want To Borrow | 0 = Skip: ");
                                             Console.Write("BookID: ");
-                                            string BookID = Console.ReadLine();
+                                            string bookID = Console.ReadLine();
 
-                                            if (int.TryParse(BookID, out int BookId))
+                                            if (int.TryParse(bookID, out int BookId))
                                             {
                                                 if (BookId == 0)
                                                 {
@@ -325,13 +321,13 @@ while (MenuRunning)
                                                 else if (LibraryRepo.IsBookIDExist(BookId))
                                                 {
                                                     int loanDays = 0;
-                                                    string BookName = LibraryRepo.SetBookToPending(BookId);
+                                                    string bookName = LibraryRepo.SetBookToPending(BookId);
 
                                                     BorrowRecord NewReq = new BorrowRecord
                                                     {
                                                         BookID = BookId,
-                                                        BookName = BookName,
-                                                        Borrower = username,
+                                                        BookName = bookName,
+                                                        Borrower = logUsername,
                                                         BookStatus = "Pending"
                                                     };
 
@@ -396,8 +392,8 @@ while (MenuRunning)
 
                                         while (true)
                                         {
-                                            List<BorrowRecord> Return = LibraryRepo.GetBorrowedBooksByUser(username);
-                                            int totalRecords = Return.Count;
+                                            List<BorrowRecord> bookReturn = LibraryRepo.GetBorrowedBooksByUser(loginUsername);
+                                            int totalRecords = bookReturn.Count;
 
                                             if (totalRecords == 0)
                                             {
@@ -422,7 +418,7 @@ while (MenuRunning)
                                             int number = startIndex + 1;
                                             for (int i = startIndex; i < endIndex; i++)
                                             {
-                                                var r = Return[i];
+                                                var r = bookReturn[i];
                                                 Console.WriteLine("| {0,-3} | {1,-25} | {2,-12} | {3,-12} | {4,-12} |",
                                                     number++,
                                                     r.BookID,
@@ -434,15 +430,15 @@ while (MenuRunning)
                                             Console.WriteLine("================================================================================");
                                             Console.WriteLine("Enter The BookID You Want To Return (or press ENTER to skip):");
                                             Console.Write("BookID: ");
-                                            string BookReturn = Console.ReadLine()?.Trim();
+                                            string bookReturnId = Console.ReadLine()?.Trim();
 
-                                            if (!string.IsNullOrEmpty(BookReturn))
+                                            if (!string.IsNullOrEmpty(bookReturnId))
                                             {
-                                                if (int.TryParse(BookReturn, out int Bookreturn))
+                                                if (int.TryParse(bookReturnId, out int BookReturnId))
                                                 {
-                                                    if (LibraryRepo.IsBookIDExistInBorrow(Bookreturn))
+                                                    if (LibraryRepo.IsBookIDExistInBorrow(BookReturnId))
                                                     {
-                                                        LibraryRepo.ReturnBook(Bookreturn);
+                                                        LibraryRepo.ReturnBook(BookReturnId);
                                                         Console.WriteLine("Return Successfully");
                                                         continue;
                                                     }
@@ -465,23 +461,23 @@ while (MenuRunning)
                                                 Console.WriteLine("Invalid Page Number.");
                                                 continue;
                                             }
-
+                                            
                                             currentPage = nextPage;
                                         }
                                     }
                                     break;
                                 //5. VIEW MY BORROW BOOKS/DUE DATES(DONE)
                                 case 5:
-                                    List<BorrowRecord> records = LibraryRepo.GetBorrowedBooksByUser(username);
+                                    List<BorrowRecord> bookRecords = LibraryRepo.GetBorrowedBooksByUser(loginUsername);
 
-                                    if (records.Count == 0)
+                                    if (bookRecords.Count == 0)
                                     {
                                         Console.WriteLine("No Borrowed Books.");
                                     }
                                     else
                                     {
                                         int pageSize = 10;
-                                        int totalRecords = records.Count;
+                                        int totalRecords = bookRecords.Count;
                                         int totalPages = (int)Math.Ceiling((double)totalRecords / pageSize);
                                         int currentPage = 1; 
 
@@ -505,7 +501,7 @@ while (MenuRunning)
                                             int number = startIndex + 1;
                                             for (int i = startIndex; i < endIndex; i++)
                                             {
-                                                var r = records[i];
+                                                var r = bookRecords[i];
                                                 Console.WriteLine("| {0,-3} | {1,-25} | {2,-12} | {3,-12} | {4, -12} |",
                                                     number++,
                                                     r.BookID,
@@ -533,7 +529,6 @@ while (MenuRunning)
                                 //6. LOGOUT (DONE)
                                 case 6:
                                     Console.WriteLine("Logging Out........");
-                                    UserMenu = false;
                                     break;
                             }
                         }
@@ -542,17 +537,16 @@ while (MenuRunning)
                 else if(Role == "Librarian")
                 {
                     Book books = new Book();
-                    bool LibrarianMenu = true;
-                    while (LibrarianMenu)
+                    while (true)
                     {
                         Console.WriteLine("===========================");
                         Console.WriteLine("Welcome To The Library System");
                         Console.WriteLine("Librarian Menu");
                         Console.WriteLine("1.Add Book\n2.Update Book\n3.Remove Book\n4.View All Books\n5.View All Borrowed Books\n6.Approve/Return Record\n7.Logout");
                         Console.Write("Choice: ");
-                        string UserMenuChoic = Console.ReadLine();
+                        string userMenuChoice = Console.ReadLine();
                         Console.WriteLine("===========================");
-                        if (!int.TryParse(UserMenuChoic, out int UserMenuChoice) || UserMenuChoice < 1 || UserMenuChoice > 7)
+                        if (!int.TryParse(userMenuChoice, out int UserMenuChoice) || UserMenuChoice < 1 || UserMenuChoice > 7)
                         {
                             Console.WriteLine("\n===========================");
                             Console.WriteLine("Invalid Choice");
@@ -623,15 +617,15 @@ while (MenuRunning)
                                     while (true)
                                     {
                                         Console.Write("Book Name: ");
-                                        string bookname = Console.ReadLine();
+                                        string bookName = Console.ReadLine();
 
-                                        if (string.IsNullOrWhiteSpace(bookname))
+                                        if (string.IsNullOrWhiteSpace(bookName))
                                         {
                                             Console.WriteLine("Invalid Book Name");
                                             continue;
                                         }
 
-                                        List<Book> searchBook = LibraryRepo.SearchBook(bookname);
+                                        List<Book> searchBook = LibraryRepo.SearchBook(bookName);
 
                                         if (searchBook.Count == 0)
                                         {
@@ -683,14 +677,14 @@ while (MenuRunning)
                                                 }
                                                 else if (LibraryRepo.IsBookIDExist(updateID))
                                                 {
-                                                    Book UpdateBook = new Book();
-                                                    UpdateBook.BookID = updateID;
+                                                    Book updateBook = new Book();
+                                                    updateBook.BookID = updateID;
 
                                                     while (true)
                                                     {
                                                         Console.Write("Book Name: ");
-                                                        UpdateBook.BookName = Console.ReadLine();
-                                                        if (string.IsNullOrWhiteSpace(UpdateBook.BookName))
+                                                        updateBook.BookName = Console.ReadLine();
+                                                        if (string.IsNullOrWhiteSpace(updateBook.BookName))
                                                         {
                                                             Console.WriteLine("Invalid Book Name");
                                                             continue;
@@ -701,8 +695,8 @@ while (MenuRunning)
                                                     while (true)
                                                     {
                                                         Console.Write("Author: ");
-                                                        UpdateBook.Author = Console.ReadLine();
-                                                        if (string.IsNullOrWhiteSpace(UpdateBook.Author))
+                                                        updateBook.Author = Console.ReadLine();
+                                                        if (string.IsNullOrWhiteSpace(updateBook.Author))
                                                         {
                                                             Console.WriteLine("Invalid Author Name");
                                                             continue;
@@ -713,13 +707,13 @@ while (MenuRunning)
                                                     while (true)
                                                     {
                                                         Console.Write("Book Page: ");
-                                                        string bookpage = Console.ReadLine();
-                                                        if (int.TryParse(bookpage, out int bookpages) && bookpages < 1)
+                                                        string bookPage = Console.ReadLine();
+                                                        if (int.TryParse(bookPage, out int BookPage) && BookPage < 1)
                                                         {
                                                             Console.WriteLine("Invalid Book Page");
                                                             continue;
                                                         }
-                                                        UpdateBook.BookPages = bookpages;
+                                                        updateBook.BookPages = BookPage;
                                                         break;
                                                     }
 
@@ -729,20 +723,20 @@ while (MenuRunning)
                                                         Console.WriteLine("1.Available");
                                                         Console.WriteLine("2.Unavailable");
                                                         Console.Write("Status: ");
-                                                        string statuss = Console.ReadLine();
-                                                        if (int.TryParse(statuss, out int statusss) && (statusss < 1 || statusss > 2))
+                                                        string bookStatus = Console.ReadLine();
+                                                        if (int.TryParse(bookStatus, out int BookStatus) && (BookStatus < 1 || BookStatus > 2))
                                                         {
                                                             Console.WriteLine("Invalid Status");
                                                             continue;
                                                         }
-                                                        UpdateBook.Status = statusss == 1 ? "Available" : "Unavailable";
+                                                        updateBook.Status = BookStatus == 1 ? "Available" : "Unavailable";
                                                         break;
                                                     }
 
-                                                    LibraryRepo.UpdateBook(UpdateBook);
+                                                    LibraryRepo.UpdateBook(updateBook);
                                                     Console.WriteLine("Book Updated Successfully");
 
-                                                    searchBook = LibraryRepo.SearchBook(bookname);
+                                                    searchBook = LibraryRepo.SearchBook(bookName);
                                                     totalBooks = searchBook.Count;
                                                     totalPages = (int)Math.Ceiling((double)totalBooks / pageSize);
                                                     if (currentPage > totalPages) currentPage = totalPages;
@@ -782,15 +776,15 @@ while (MenuRunning)
                                     break;
                                 //3. REMOVE BOOK (DONE)
                                 case 3:
-                                    List<Book> bookssss = LibraryRepo.GetAllBooks();
-                                    if (bookssss.Count == 0)
+                                    List<Book> removeBooks = LibraryRepo.GetAllBooks();
+                                    if (removeBooks.Count == 0)
                                     {
                                         Console.WriteLine("No Books Available");
                                     }
                                     else
                                     {
                                         int pageSize = 10;
-                                        int totalBooks = bookssss.Count;
+                                        int totalBooks = removeBooks.Count;
                                         int totalPages = (int)Math.Ceiling((double)totalBooks / pageSize);
                                         int currentPage = 1;
 
@@ -812,7 +806,7 @@ while (MenuRunning)
 
                                             for (int i = startIndex; i < endIndex; i++)
                                             {
-                                                Book book = bookssss[i];
+                                                Book book = removeBooks[i];
                                                 Console.WriteLine("| {0,-8} | {1,-25} | {2,-20} | {3,-6} | {4,-10} |",
                                                     book.BookID,
                                                     book.BookName,
@@ -825,21 +819,21 @@ while (MenuRunning)
 
                                             Console.WriteLine("Input The Book ID You Want To Remove In The System | 0 = Skip: ");
                                             Console.Write("Book ID: ");
-                                            string bookid = Console.ReadLine();
+                                            string bookId = Console.ReadLine();
 
-                                            if (int.TryParse(bookid, out int delbook))
+                                            if (int.TryParse(bookId, out int BookId))
                                             {
-                                                if (delbook == 0)
+                                                if (BookId == 0)
                                                 {
    
                                                 }
-                                                else if (LibraryRepo.IsBookIDExist(delbook))
+                                                else if (LibraryRepo.IsBookIDExist(BookId))
                                                 {
-                                                    LibraryRepo.DeleteBook(delbook);
+                                                    LibraryRepo.DeleteBook(BookId);
                                                     Console.WriteLine("Book Removed Successfully");
 
-                                                    bookssss = LibraryRepo.GetAllBooks();
-                                                    totalBooks = bookssss.Count;
+                                                    removeBooks = LibraryRepo.GetAllBooks();
+                                                    totalBooks = removeBooks.Count;
                                                     totalPages = (int)Math.Ceiling((double)totalBooks / pageSize);
 
                                                     if (currentPage > totalPages) currentPage = totalPages;
@@ -878,16 +872,16 @@ while (MenuRunning)
                                     break;
                                 //4. VIEW ALL BOOKS (DONE)
                                 case 4:
-                                    List<Book> bookss = LibraryRepo.GetAllBooks();
+                                    List<Book> viewAllBooks = LibraryRepo.GetAllBooks();
 
-                                    if (bookss.Count == 0)
+                                    if (viewAllBooks.Count == 0)
                                     {
                                         Console.WriteLine("No Books Available");
                                     }
                                     else
                                     {
                                         int pageSize = 10;
-                                        int totalBooks = bookss.Count;
+                                        int totalBooks = viewAllBooks.Count;
                                         int totalPages = (int)Math.Ceiling((double)totalBooks / pageSize);
 
                                         int pageNumber = 1;
@@ -905,7 +899,7 @@ while (MenuRunning)
 
                                             for (int i = startIndex; i < endIndex; i++)
                                             {
-                                                Book book = bookss[i];
+                                                Book book = viewAllBooks[i];
                                                 Console.WriteLine("| {0,-8} | {1,-25} | {2,-20} | {3,-6} | {4,-10} |",
                                                     book.BookID,
                                                     book.BookName,
@@ -933,16 +927,16 @@ while (MenuRunning)
                                     break;
                                 //5. VIEW ALL BORROWED BOOKS (DONE)
                                 case 5:
-                                    List<BorrowRecord> Bor = LibraryRepo.ViewBorrowBooks();
+                                    List<BorrowRecord> borrowBooks = LibraryRepo.ViewBorrowBooks();
 
-                                    if (Bor.Count == 0)
+                                    if (borrowBooks.Count == 0)
                                     {
                                         Console.WriteLine("No Borrowed Books Available");
                                     }
                                     else
                                     {
                                         int pageSize = 10;
-                                        int totalBooks = Bor.Count;
+                                        int totalBooks = borrowBooks.Count;
                                         int totalPages = (int)Math.Ceiling((double)totalBooks / pageSize);
 
                                         int pageNumber = 1;
@@ -960,7 +954,7 @@ while (MenuRunning)
 
                                             for (int i = startIndex; i < endIndex; i++)
                                             {
-                                                BorrowRecord record = Bor[i];
+                                                BorrowRecord record = borrowBooks[i];
                                                 Console.WriteLine("| {0,-8} | {1,-25} | {2,-12} | {3,-12} | {4,-10} | {5,-15} |",
                                                     record.BorrowID,
                                                     record.BookName,
@@ -989,16 +983,16 @@ while (MenuRunning)
                                     break;
                                 //6. APPROVE/ RECORD RETURN(DONE)
                                 case 6:
-                                    List<BorrowRecord> pend = LibraryRepo.ViewPendingBooks();
+                                    List<BorrowRecord> bookRecords = LibraryRepo.ViewPendingBooks();
 
-                                    if (pend.Count == 0)
+                                    if (bookRecords.Count == 0)
                                     {
                                         Console.WriteLine("No Pending Books Available");
                                     }
                                     else
                                     {
                                         int pageSize = 10;
-                                        int totalBooks = pend.Count;
+                                        int totalBooks = bookRecords.Count;
                                         int totalPages = (int)Math.Ceiling((double)totalBooks / pageSize);
 
                                         int pageNumber = 1;
@@ -1022,7 +1016,7 @@ while (MenuRunning)
 
                                             for (int i = startIndex; i < endIndex; i++)
                                             {
-                                                BorrowRecord record = pend[i];
+                                                BorrowRecord record = bookRecords[i];
                                                 Console.WriteLine("| {0,-8} | {1,-25} | {2,-12} | {3,-12} | {4,-10} | {5,-15} |",
                                                     record.BorrowID,
                                                     record.BookName,
@@ -1035,29 +1029,29 @@ while (MenuRunning)
                                             Console.WriteLine("=====================================================================================================");
                                             Console.WriteLine("Enter Page Number | A = Approve Book | 0 = Exit");
                                             Console.Write("Choice: ");
-                                            string input = Console.ReadLine();
+                                            string userChoice = Console.ReadLine();
 
-                                            if (input == "0")
+                                            if (userChoice == "0")
                                                 break;
 
-                                            if (input.Equals("A", StringComparison.OrdinalIgnoreCase))
+                                            if (userChoice.Equals("A", StringComparison.OrdinalIgnoreCase))
                                             {
                                                 Console.Write("BorrowID: ");
-                                                string borrow = Console.ReadLine();
+                                                string borrowId = Console.ReadLine();
 
-                                                if (!int.TryParse(borrow, out int Borrow))
+                                                if (!int.TryParse(borrowId, out int BorrowId))
                                                 {
                                                     Console.WriteLine("Invalid BorrowID");
                                                     continue;
                                                 }
 
-                                                if (LibraryRepo.IsBorrowIDExist(Borrow))
+                                                if (LibraryRepo.IsBorrowIDExist(BorrowId))
                                                 {
-                                                    LibraryRepo.ConfirmBorrow(Borrow);
+                                                    LibraryRepo.ConfirmBorrow(BorrowId);
                                                     Console.WriteLine("Request Approved");
 
-                                                    pend = LibraryRepo.ViewPendingBooks();
-                                                    totalBooks = pend.Count;
+                                                    bookRecords = LibraryRepo.ViewPendingBooks();
+                                                    totalBooks = bookRecords.Count;
                                                     totalPages = (int)Math.Ceiling((double)totalBooks / pageSize);
 
                                                     if (pageNumber > totalPages)
@@ -1070,7 +1064,7 @@ while (MenuRunning)
 
                                                 continue;
                                             }
-                                            if (!int.TryParse(input, out pageNumber) ||
+                                            if (!int.TryParse(userChoice, out pageNumber) ||
                                                 pageNumber < 1 || pageNumber > totalPages)
                                             {
                                                 Console.WriteLine("Invalid Page Number.");
@@ -1081,7 +1075,6 @@ while (MenuRunning)
                                     break;
                                 case 7:
                                     Console.WriteLine("Logging Out........");
-                                    LibrarianMenu = false;
                                     break;
                             }
                         }
@@ -1091,7 +1084,6 @@ while (MenuRunning)
                     break;
             case 3:
                 Console.WriteLine("Thank You For Using The Library System");
-                MenuRunning = false;
                 break;
         }
 
